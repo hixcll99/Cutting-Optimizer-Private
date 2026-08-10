@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مُحسِّن التقطيع — أغطية PVC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A2432;
+    --panel:#0F3A52;
+    --panel-2:#123f59;
+    --grid:rgba(125,211,232,0.10);
+    --grid-strong:rgba(125,211,232,0.22);
+    --cyan:#7DD3E8;
+    --cyan-dim:#4E8FA3;
+    --paper:#F3F7F5;
+    --waste:#E0762F;
+    --waste-dim:rgba(224,118,47,0.28);
+    --useful:#4CAF7D;
+    --useful-dim:rgba(76,175,125,0.28);
+    --ink:#0B1F2A;
+    --danger:#E15252;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0/28px 28px,
+      radial-gradient(1200px 600px at 15% -10%, #123a52 0%, transparent 60%),
+      var(--bg);
+    color:var(--paper);
+    font-family:'Cairo',sans-serif;
+    min-height:100vh;
+    padding:28px 18px 60px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  header{margin-bottom:28px;}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;color:var(--cyan);
+    text-transform:uppercase;border:1px solid var(--grid-strong);display:inline-flex;gap:8px;
+    padding:5px 12px;border-radius:100px;margin-bottom:14px;
+  }
+  h1{font-size:clamp(26px,7vw,42px);font-weight:800;margin:0 0 8px;letter-spacing:-0.01em;}
+  header p{color:var(--cyan-dim);font-size:15px;max-width:680px;line-height:1.7;margin:0;}
+
+  .grid{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start;}
+  @media (max-width:900px){.grid{grid-template-columns:1fr;}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--grid-strong);border-radius:14px;padding:22px;position:relative;
+  }
+  .card h2{
+    font-size:14px;font-weight:700;color:var(--cyan);margin:0 0 18px;
+    display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;letter-spacing:.04em;
+  }
+  .card h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);display:inline-block;}
+
+  label{display:block;font-size:13px;color:var(--paper);opacity:.85;margin-bottom:6px;margin-top:14px;}
+  .hint{font-size:11px;color:var(--cyan-dim);margin-top:4px;line-height:1.6;}
+  input[type=number]{
+    width:100%;background:rgba(255,255,255,0.05);border:1px solid var(--grid-strong);border-radius:8px;
+    padding:10px 11px;color:var(--paper);font-family:'JetBrains Mono',monospace;font-size:16px;
+    direction:ltr;text-align:right;
+  }
+  input:focus{outline:2px solid var(--cyan);outline-offset:1px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+
+  button.primary{
+    margin-top:22px;width:100%;background:var(--cyan);color:var(--ink);border:none;border-radius:9px;
+    padding:13px;font-family:'Cairo',sans-serif;font-weight:700;font-size:15px;cursor:pointer;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  button.primary:hover{filter:brightness(1.08);}
+  button.primary:active{transform:scale(0.98);}
+
+  .line-row{
+    border:1px solid var(--grid-strong);border-radius:11px;padding:14px;margin-bottom:12px;
+    background:rgba(255,255,255,0.025);
+  }
+  .line-head{display:flex;justify-content:space-between;align-items:center;}
+  .line-head span{
+    font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--cyan);
+    background:rgba(125,211,232,0.1);padding:3px 9px;border-radius:100px;
+  }
+  .remove-btn{
+    background:rgba(225,82,82,0.12);border:1px solid rgba(225,82,82,0.4);color:#ffb4b4;
+    width:24px;height:24px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1;
+  }
+  .remove-btn:hover{background:rgba(225,82,82,0.22);}
+
+  button.add-line{
+    width:100%;background:transparent;border:1.5px dashed var(--grid-strong);color:var(--cyan);
+    border-radius:10px;padding:11px;font-family:'Cairo',sans-serif;font-weight:700;font-size:13.5px;
+    cursor:pointer;margin-bottom:6px;transition:.15s;
+  }
+  button.add-line:hover{border-color:var(--cyan);background:rgba(125,211,232,0.06);}
+
+  .roll-widths{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .roll-chip{
+    font-family:'JetBrains Mono',monospace;font-size:12px;border:1px solid var(--grid-strong);
+    background:rgba(255,255,255,0.04);padding:5px 9px;border-radius:6px;color:var(--cyan-dim);
+  }
+
+  .empty{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    height:100%;min-height:320px;text-align:center;color:var(--cyan-dim);font-size:14px;line-height:1.8;
+  }
+  .empty svg{opacity:.5;margin-bottom:14px;}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px;}
+  @media (max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat{background:rgba(255,255,255,0.04);border:1px solid var(--grid-strong);border-radius:10px;padding:12px 14px;}
+  .stat .label{font-size:11px;color:var(--cyan-dim);margin-bottom:6px;font-family:'JetBrains Mono',monospace;}
+  .stat .value{font-size:19px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+  .stat .value.waste{color:var(--waste);}
+  .stat .value.useful{color:var(--useful);}
+  .stat .value.cyan{color:var(--cyan);}
+
+  .plan-card{
+    border:1px solid var(--grid-strong);border-radius:12px;padding:16px 18px;margin-bottom:14px;
+    background:rgba(0,0,0,0.14);
+  }
+  .plan-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+  .plan-title{font-size:13.5px;font-weight:700;}
+  .plan-badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 10px;border-radius:100px;
+  }
+  .plan-badge.merged{background:rgba(76,175,125,0.15);color:var(--useful);border:1px solid rgba(76,175,125,0.4);}
+  .plan-badge.solo{background:rgba(125,211,232,0.1);color:var(--cyan-dim);border:1px solid var(--grid-strong);}
+  .plan-meta{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--cyan-dim);}
+  .legend{display:flex;gap:14px;font-size:11.5px;flex-wrap:wrap;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block;}
+
+  .price-box{
+    background:linear-gradient(135deg, rgba(76,175,125,0.12), rgba(76,175,125,0.03));
+    border:1px solid rgba(76,175,125,0.35);border-radius:12px;padding:16px 18px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-top:6px;
+  }
+  .price-box .l{font-size:13px;color:var(--paper);opacity:.85;}
+  .price-box .v{font-size:26px;font-weight:800;font-family:'JetBrains Mono',monospace;color:var(--useful);}
+
+  .warn{
+    background:rgba(225,82,82,0.12);border:1px solid rgba(225,82,82,0.4);color:#ffb4b4;
+    border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.7;margin-bottom:14px;
+  }
+  .note{
+    background:rgba(125,211,232,0.06);border:1px solid var(--grid-strong);color:var(--cyan-dim);
+    border-radius:10px;padding:12px 14px;font-size:12.5px;line-height:1.8;margin-bottom:16px;
+  }
+
+  /* ===== موبايل ===== */
+  @media (max-width:520px){
+    body{padding:16px 10px 40px;}
+    .card{padding:16px;border-radius:12px;}
+    .grid{gap:14px;}
+    .row3{grid-template-columns:1fr 1fr;}
+    .row3 > div:nth-child(3){grid-column:1 / -1;}
+    .stat-grid{grid-template-columns:1fr 1fr;gap:8px;}
+    .stat{padding:10px 11px;}
+    .stat .value{font-size:17px;}
+    .plan-card{padding:13px 14px;}
+    .plan-head{gap:6px;}
+    .plan-title{font-size:12.5px;}
+    .price-box{padding:14px;}
+    .price-box .v{font-size:22px;}
+    .legend{gap:10px;}
+    h1{margin-bottom:6px;}
+    header p{font-size:13.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">⌗ نظام تقطيع رولات PVC</div>
+    <h1>مُحسِّن التقطيع</h1>
+    <p>أضف كل قياسات الطلبية، والنظام يحدد لكل قياس أي رولة يقص منها، يدمج القياسات المختلفة سوا لما يوفر مساحة، ويحسب السعر الإجمالي تلقائياً من مجموع أطوال كل الكروت × سعر المتر الطولي.</p>
+  </header>
+
+  <div class="grid">
+    <!-- FORM -->
+    <div class="card">
+      <h2><span class="dot"></span>قياسات الطلبية</h2>
+
+      <div id="linesContainer"></div>
+      <button type="button" class="add-line" onclick="addLine()">＋ إضافة قياس آخر</button>
+
+      <label>هامش الأمان (سم) — يُضاف على الطول فقط لكل القطع</label>
+      <input type="number" id="margin" min="0" value="2" inputmode="decimal">
+      <div class="hint">هذا هامش عام لكل قياسات الطلبية، يُزاد على الطول فقط (المحور اللي يُقص كل مرة).</div>
+
+      <label>سعر المتر الطولي (دينار عراقي)</label>
+      <input type="number" id="price" min="0" value="13500" inputmode="decimal">
+      <div class="hint">سعر موحّد لكل الطلبية — يُضرب في مجموع أطوال كل الكروت (كل عرض رولة) عشان السعر الإجمالي.</div>
+
+      <label>قياسات الرولات المتوفرة (سم)</label>
+      <div class="roll-widths" id="rollChips"></div>
+      <div class="hint">من 50 إلى 100 سم، تزيد 10 سم — ثابتة حسب مخزونك.</div>
+
+      <button class="primary" onclick="calculate()">احسب أفضل تقطيع لكل الطلبية</button>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="card" id="resultsCard">
+      <h2><span class="dot"></span>خطة التقطيع الموصى بها</h2>
+      <div id="resultsBody">
+        <div class="empty">
+          <svg width="70" height="70" viewBox="0 0 24 24" fill="none" stroke="#7DD3E8" stroke-width="1.4"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          أضف قياسات الطلبية واضغط "احسب" حتى تشوف خطة التقطيع، الهدر، والسعر.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ROLL_WIDTHS = [50,60,70,80,90,100];
+const ROLL_LENGTH_CM = 2000; // 20 متر
+const PALETTE = ['#4CAF7D','#7DD3E8','#E0C34C','#C77DE8','#4CC2E0','#E0954C','#8CE04C','#E04C8C'];
+
+let lines = [{id:1, w:44, h:44, qty:4}];
+let nextId = 2;
+
+document.getElementById('rollChips').innerHTML = ROLL_WIDTHS.map(w=>`<span class="roll-chip">${w} سم</span>`).join('');
+
+function addLine(){
+  lines.push({id:nextId++, w:'', h:'', qty:1});
+  renderLines();
+}
+function removeLine(id){
+  lines = lines.filter(l=>l.id!==id);
+  renderLines();
+}
+function updateLine(id, field, value){
+  const l = lines.find(x=>x.id===id);
+  if(l) l[field]=value;
+}
+function renderLines(){
+  const c = document.getElementById('linesContainer');
+  c.innerHTML = lines.map((l,idx)=>`
+    <div class="line-row">
+      <div class="line-head">
+        <span>قياس ${idx+1}</span>
+        ${lines.length>1?`<button type="button" class="remove-btn" onclick="removeLine(${l.id})">×</button>`:''}
+      </div>
+      <div class="row3">
+        <div><label>العرض (سم)</label><input type="number" min="1" value="${l.w}" oninput="updateLine(${l.id},'w',this.value)"></div>
+        <div><label>الطول (سم)</label><input type="number" min="1" value="${l.h}" oninput="updateLine(${l.id},'h',this.value)"></div>
+        <div><label>العدد</label><input type="number" min="1" value="${l.qty}" oninput="updateLine(${l.id},'qty',this.value)"></div>
+      </div>
+    </div>
+  `).join('');
+}
+renderLines();
+
+// ---------- الخوارزمية ----------
+
+function soloOptionsForLine(l){
+  const dimsToTry = l.w===l.h ? [[l.w,l.h]] : [[l.w,l.h],[l.h,l.w]];
+  return dimsToTry.filter(([wDim])=> wDim <= Math.max(...ROLL_WIDTHS)).map(([wDim,lDim])=>({wDim,lDim}));
+}
+
+// أفضل تقطيع لقياس واحد لحاله (بدون دمج مع غيره)
+function bestSoloForLine(l, margin){
+  const opts = soloOptionsForLine(l);
+  let best=null;
+  for(const {wDim,lDim} of opts){
+    const itemW=wDim, itemL=lDim+margin;
+    for(let k=1;k<=l.qty;k++){
+      const rowWidthNeeded=k*itemW;
+      const candidates=ROLL_WIDTHS.filter(rw=>rw>=rowWidthNeeded);
+      if(!candidates.length) continue;
+      const rollWidth=Math.min(...candidates);
+      const rows=Math.ceil(l.qty/k);
+      const totalLengthUsed=rows*itemL;
+      const areaUsed=rollWidth*totalLengthUsed;
+      const widthWasteArea=(rollWidth-k*wDim)*totalLengthUsed;
+      const opt={wDim,lDim,itemW,itemL,k,rollWidth,rows,totalLengthUsed,areaUsed,widthWasteArea};
+      if(!best || opt.areaUsed<best.areaUsed || (opt.areaUsed===best.areaUsed && opt.totalLengthUsed<best.totalLengthUsed)) best=opt;
+    }
+  }
+  return best;
+}
+
+// تعبئة أعمدة بعرض الرولة (First-Fit Decreasing) — تجمع قطع من قياسات مختلفة بنفس الصف
+function packRow(units, capacity){
+  const sorted=[...units].sort((a,b)=>b.width-a.width);
+  const rows=[];
+  for(const u of sorted){
+    let placed=false;
+    for(const row of rows){
+      if(row.used+u.width<=capacity+1e-6){row.used+=u.width; row.items.push(u); placed=true; break;}
+    }
+    if(!placed) rows.push({used:u.width, items:[u]});
+  }
+  return rows;
+}
+
+// أفضل خطة دمج لمجموعة قياسات تشترك بنفس الطول
+function mergedOptionForGroup(groupItems, lengthVal, margin){
+  const maxW = Math.max(...groupItems.map(g=>g.wDim));
+  const units=[];
+  groupItems.forEach(g=>{ for(let i=0;i<g.line.qty;i++) units.push({width:g.wDim, lineId:g.line.id}); });
+  let best=null;
+  for(const R of ROLL_WIDTHS){
+    if(R<maxW) continue;
+    const rows = packRow(units, R);
+    const itemL = lengthVal + margin;
+    const totalLengthUsed = rows.length*itemL;
+    const areaUsed = R*totalLengthUsed;
+    if(!best || areaUsed<best.areaUsed) best={R, rows, totalLengthUsed, areaUsed, itemL};
+  }
+  return best;
+}
+
+function calculate(){
+  const margin = parseFloat(document.getElementById('margin').value)||0;
+  const globalPrice = parseFloat(document.getElementById('price').value)||0;
+  const body = document.getElementById('resultsBody');
+
+  const parsed = lines.map(l=>({
+    id:l.id, w:parseFloat(l.w), h:parseFloat(l.h), qty:parseInt(l.qty)
+  }));
+
+  const bad = parsed.some(l=> !l.w || !l.h || !l.qty || l.w<=0 || l.h<=0 || l.qty<=0);
+  if(bad){
+    body.innerHTML = `<div class="warn">أكمل عرض وطول وعدد صحيح لكل قياس مضاف قبل ما تحسب.</div>`;
+    return;
+  }
+
+  // خطوة 1: أفضل تقطيع منفرد لكل قياس
+  const soloMap={};
+  const impossible=[];
+  parsed.forEach(l=>{
+    const best=bestSoloForLine(l,margin);
+    if(!best) impossible.push(l); else soloMap[l.id]=best;
+  });
+  if(impossible.length){
+    body.innerHTML = `<div class="warn">ما فيه رولة (حتى 100 سم) تكفي أحد القياسات المدخلة حتى بدون هامش. راجع القياسات.</div>`;
+    return;
+  }
+
+  // خطوة 2: تجميع القياسات حسب الطول المختار (فرصة الدمج الحقيقية بدون هدر طول)
+  const groups={};
+  parsed.forEach(l=>{
+    const key = soloMap[l.id].lDim.toFixed(2);
+    (groups[key]=groups[key]||[]).push(l);
+  });
+
+  // خطوة 3: لكل مجموعة، قرر دمج أو تقطيع منفرد أوفر
+  const plans=[];
+  Object.entries(groups).forEach(([key, groupLines])=>{
+    const lengthVal=parseFloat(key);
+    if(groupLines.length===1){
+      plans.push({type:'solo', lines:groupLines, lengthVal, solo:soloMap[groupLines[0].id]});
+      return;
+    }
+    const soloAreaSum = groupLines.reduce((s,l)=>s+soloMap[l.id].areaUsed,0);
+    const groupItems = groupLines.map(l=>({line:l, wDim:soloMap[l.id].wDim}));
+    const merged = mergedOptionForGroup(groupItems, lengthVal, margin);
+    if(merged && merged.areaUsed < soloAreaSum - 1e-6){
+      plans.push({type:'merged', lines:groupLines, lengthVal, merged, soloAreaSum});
+    } else {
+      groupLines.forEach(l=> plans.push({type:'solo', lines:[l], lengthVal, solo:soloMap[l.id]}));
+    }
+  });
+
+  // ألوان لكل قياس (بالترتيب المُدخل)
+  const colorMap={};
+  parsed.forEach((l,i)=> colorMap[l.id]=PALETTE[i%PALETTE.length]);
+
+  // خطوة 4: حوّل كل خطة (منفردة أو مدموجة) إلى قائمة "تمريرات" — كل تمريرة = قصة واحدة عبر عرض رولة معينة
+  function planToPasses(p){
+    if(p.type==='solo'){
+      const l=p.lines[0], s=p.solo;
+      const passes=[];
+      for(let r=0;r<s.rows;r++){
+        passes.push({rollWidth:s.rollWidth, itemL:s.itemL, lengthVal:s.lDim, usedRaw:s.k*s.wDim, items:Array(s.k).fill({width:s.wDim,lineId:l.id})});
+      }
+      return passes;
+    }
+    return p.merged.rows.map(row=>({rollWidth:p.merged.R, itemL:p.merged.itemL, lengthVal:p.lengthVal, usedRaw:row.used, items:row.items}));
+  }
+  const allPasses = plans.flatMap(planToPasses);
+
+  // خطوة 5: اجمع كل التمريرات حسب عرض الرولة الفعلي — هذا هو التجميع اللي يعكس الواقع
+  // (كل تمريرات نفس عرض الرولة تُقص من نفس الرولة الفيزيائية، وحدة ورا الثانية على طول الرولة)
+  const buckets={};
+  allPasses.forEach(ps=>{ (buckets[ps.rollWidth]=buckets[ps.rollWidth]||[]).push(ps); });
+
+  // خطوة 6: الإجماليات
+  let totalUseful=0, totalConsumed=0, totalWaste=0, totalBilledLenCm=0;
+  const cardBilling={}; // للعرض بكل كارت
+  parsed.forEach(l=> totalUseful += l.qty*l.w*l.h);
+  Object.entries(buckets).forEach(([rw,passes])=>{
+    const rollW = parseFloat(rw);
+    let cardLen=0;
+    passes.forEach(ps=>{
+      totalConsumed += rollW*ps.itemL;
+      totalWaste += (rollW-ps.usedRaw)*ps.itemL;
+      cardLen += ps.itemL;
+    });
+    // السعر يعتمد على أكبر رقم بالكارت: الطول المستهلك، أو عرض الرولة نفسها (كحد أدنى للتسعير)
+    const billedLen = Math.max(cardLen, rollW);
+    cardBilling[rw] = {cardLen, billedLen, rollW};
+    totalBilledLenCm += billedLen;
+  });
+  const totalPrice = (totalBilledLenCm/100) * globalPrice;
+  const marginBuffer = totalConsumed - totalUseful - totalWaste;
+  const wastePct = totalConsumed>0 ? (totalWaste/totalConsumed*100) : 0;
+
+  const mergedCount = plans.filter(p=>p.type==='merged').length;
+  const mergeNote = mergedCount>0
+    ? `<div class="note">✓ النظام دمج ${mergedCount} مجموعة قياسات مختلفة بنفس التمريرة لأنها تشترك بنفس الطول، وكل قياساتك اللي تستخدم نفس عرض الرولة مجمّعة سوا بكارت واحد لأنها فعلياً تنقص من نفس الرولة.</div>`
+    : `<div class="note">كل قياسات نفس عرض الرولة مجمّعة سوا بكارت واحد، لأنها فعلياً تنقص من نفس الرولة الفيزيائية وحدة ورا الثانية.</div>`;
+
+  const legendHtml = `<div class="legend">${parsed.map(l=>`<span><i style="background:${colorMap[l.id]}"></i>${l.w}×${l.h} سم</span>`).join('')}</div>`;
+
+  const bucketsHtml = Object.entries(buckets)
+    .sort((a,b)=>a[0]-b[0])
+    .map(([rw,passes])=> renderRollCard(parseFloat(rw), passes, colorMap, cardBilling[rw]))
+    .join('');
+
+  let priceHtml='';
+  if(globalPrice>0){
+    priceHtml = `<div class="price-box"><div class="l">مجموع طول التسعير لكل الكروت: ${totalBilledLenCm.toFixed(0)} سم × ${globalPrice.toLocaleString('en-US')} دينار/م</div><div class="v">${totalPrice.toLocaleString('en-US',{maximumFractionDigits:0})}</div></div>`;
+  }
+
+  body.innerHTML = `
+    ${mergeNote}
+    <div class="stat-grid">
+      <div class="stat"><div class="label">مساحة مستهلكة</div><div class="value">${(totalConsumed/10000).toFixed(3)} م²</div></div>
+      <div class="stat"><div class="label">مساحة مفيدة</div><div class="value useful">${(totalUseful/10000).toFixed(3)} م²</div></div>
+      <div class="stat"><div class="label">الهدر (قص العرض فقط)</div><div class="value waste">${(totalWaste/10000).toFixed(3)} م²</div></div>
+      <div class="stat"><div class="label">نسبة الهدر</div><div class="value waste">${wastePct.toFixed(1)}٪</div></div>
+    </div>
+    <div class="hint" style="margin-bottom:18px;">+ ${(marginBuffer/10000).toFixed(3)} م² هامش أمان مضاف على الطول لكل القطع — مو هدر، زيادة مقصودة.</div>
+    ${legendHtml}
+    ${bucketsHtml}
+    ${priceHtml}
+  `;
+}
+
+// كارت واحد لكل عرض رولة فعلي — يحتوي كل التمريرات (منفردة أو مدموجة) اللي تستخدم هذا العرض
+function renderRollCard(rollWidth, passes, colorMap, billing){
+  const totalLen = passes.reduce((s,p)=>s+p.itemL,0);
+  const totalArea = rollWidth*totalLen;
+  const totalWasteArea = passes.reduce((s,p)=>s+(rollWidth-p.usedRaw)*p.itemL,0);
+  const wastePct = totalArea>0 ? (totalWasteArea/totalArea*100) : 0;
+  const nestedCount = passes.filter(p=>p.items.length>1).length;
+  const rollsPhysical = Math.ceil(totalLen/ROLL_LENGTH_CM);
+  const rollWarn = rollsPhysical>1
+    ? `<div class="hint" style="color:#ffb4b4;">⚠️ الطول الكلي ${totalLen.toFixed(0)} سم أكبر من رولة وحدة (2000 سم) — تحتاج ${rollsPhysical} رولات بعرض ${rollWidth} سم.</div>` : '';
+  const billingNote = billing && billing.billedLen>billing.cardLen
+    ? `<div class="hint" style="color:#E0C34C;">💰 التسعير يُحسب على أساس عرض الرولة (${rollWidth} سم) مو الطول (${totalLen.toFixed(0)} سم)، لأن العرض أكبر — هذا الحد الأدنى للتسعير.</div>`
+    : '';
+  const svg = buildRollDiagram(rollWidth, passes, colorMap);
+  return `
+  <div class="plan-card">
+    <div class="plan-head">
+      <div class="plan-title">رولة ${rollWidth} سم — ${passes.length} تمريرة${nestedCount?` (${nestedCount} منها مدموجة)`:''}</div>
+      <span class="plan-badge ${nestedCount?'merged':'solo'}">هدر ${wastePct.toFixed(1)}٪</span>
+    </div>
+    <div class="plan-meta">طول مستهلك من هذي الرولة: ${totalLen.toFixed(0)} سم${billing?` • طول التسعير: ${billing.billedLen.toFixed(0)} سم`:''}</div>
+    <div style="margin-top:10px;overflow-x:auto;">${svg}</div>
+    ${billingNote}
+    ${rollWarn}
+  </div>`;
+}
+
+// يرسم الرولة كشريط واحد متواصل: العرض عمودي (ثابت)، والطول أفقي يمتد لليمين،
+// وكل قطعة تنفصل عن الثانية بخط تقطيع متقطع — نفس شكل الرولة الفعلية
+function buildRollDiagram(rollWidth, passes, colorMap){
+  const padL=54, padTop=34, padBottom=26, gapBetween=10;
+  const stripH=90; // ارتفاع ثابت يمثل عرض الرولة
+  const maxSegPx=150, minSegPx=46;
+
+  const MAX_SHOWN=12;
+  const shown = passes.slice(0,MAX_SHOWN);
+  const extra = passes.length - shown.length;
+  const extraLen = passes.slice(MAX_SHOWN).reduce((s,p)=>s+p.itemL,0);
+
+  // عرض كل قطعة بالبكسل يعتمد على طولها نسبياً (مو نسبة العرض الحقيقي بالسم لتفادي أشرطة صغيرة جداً)
+  const maxItemL = Math.max(...shown.map(p=>p.itemL), extraLen||0);
+  const segPxFor = (len)=> maxItemL>0 ? Math.max(minSegPx, (len/maxItemL)*maxSegPx) : minSegPx;
+
+  let x=padL, body='';
+  shown.forEach((ps,i)=>{
+    const segPx = segPxFor(ps.itemL);
+    // القطع الداخلية بهذي التمريرة تتوزع عمودياً حسب عرضها الحقيقي من أصل عرض الرولة
+    let yy=padTop;
+    let cutLines='';
+    ps.items.forEach((it,ii)=>{
+      const h = (it.width/rollWidth)*stripH;
+      const color = colorMap[it.lineId] || '#4CAF7D';
+      body += `<rect x="${x}" y="${yy}" width="${segPx}" height="${h}" fill="${color}55" stroke="${color}" stroke-width="1.4"/>`;
+      yy += h;
+      // خط تقطيع فعلي بين كل قطعة متداخلة والثانية (القص العرضي لفصلهم بعد القص الطولي)
+      // يُرسم بعد كل المستطيلات حتى ما ينغطي تحتها
+      if(ii < ps.items.length-1){
+        cutLines += `<line x1="${x}" y1="${yy}" x2="${x+segPx}" y2="${yy}" stroke="#E0762F" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+      }
+    });
+    body += cutLines;
+    const wasteH = ((rollWidth-ps.usedRaw)/rollWidth)*stripH;
+    if(wasteH>0.5){
+      body += `<rect x="${x}" y="${yy}" width="${segPx}" height="${wasteH}" fill="var(--waste-dim)" stroke="#E0762F" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+    }
+    // تسمية طول القطعة تحتها
+    body += `<text x="${x+segPx/2}" y="${padTop+stripH+16}" fill="#DCEFF4" font-size="11" text-anchor="middle" font-weight="600">${ps.itemL}</text>`;
+    if(ps.items.length>1){
+      body += `<text x="${x+segPx/2}" y="${padTop+stripH+29}" fill="#4E8FA3" font-size="9" text-anchor="middle">مدموجة</text>`;
+    }
+    // خط تقطيع متقطع بين كل قطعة والثانية
+    if(i>0){
+      body += `<line x1="${x-gapBetween/2}" y1="${padTop-6}" x2="${x-gapBetween/2}" y2="${padTop+stripH+6}" stroke="#E0762F" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    }
+    x += segPx + gapBetween;
+  });
+
+  let extraBlock='';
+  if(extra>0){
+    const segPx = Math.max(minSegPx, segPxFor(extraLen/extra));
+    extraBlock = `
+      <rect x="${x}" y="${padTop}" width="${segPx}" height="${stripH}" fill="none" stroke="#4E8FA3" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <text x="${x+segPx/2}" y="${padTop+stripH/2+4}" fill="#4E8FA3" font-size="11" text-anchor="middle">+${extra} تمريرة</text>
+      <line x1="${x-gapBetween/2}" y1="${padTop-6}" x2="${x-gapBetween/2}" y2="${padTop+stripH+6}" stroke="#E0762F" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+    x += segPx+gapBetween;
+  }
+
+  const totalLenForLabel = passes.reduce((s,p)=>s+p.itemL,0).toFixed(0);
+  const svgW = x + 16;
+  const svgH = padTop + stripH + padBottom + 16;
+
+  return `<svg viewBox="0 0 ${svgW} ${svgH}" width="100%" xmlns="http://www.w3.org/2000/svg" style="font-family:'JetBrains Mono',monospace;height:auto;display:block;max-width:${svgW}px;">
+    <line x1="${padL}" y1="16" x2="${x-gapBetween}" y2="16" stroke="#7DD3E8" stroke-width="1"/>
+    <text x="${(padL+(x-gapBetween))/2}" y="11" fill="#7DD3E8" font-size="11" text-anchor="middle" font-weight="700">${totalLenForLabel} سم</text>
+    <!-- تسمية عرض الرولة على اليسار -->
+    <text x="${padL-10}" y="${padTop+stripH/2+4}" fill="#7DD3E8" font-size="12" text-anchor="end" font-weight="700">${rollWidth}</text>
+    <line x1="${padL-6}" y1="${padTop}" x2="${padL-6}" y2="${padTop+stripH}" stroke="#7DD3E8" stroke-width="1"/>
+    ${body}
+    ${extraBlock}
+  </svg>`;
+}
+
+calculate();
+</script>
+</body>
+</html>
